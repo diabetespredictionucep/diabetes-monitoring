@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>IoT Diabetes Monitoring Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    color: cyan;
+}
+
+.card {
+    background: #1e293b;
+    margin: 20px;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.value-box {
+    font-size: 22px;
+    margin: 10px;
+}
+
+canvas {
+    background: white;
+    border-radius: 10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>IoT Enabled Diabetes Monitoring</h1>
+
+<div class="card">
+
+<div class="value-box">
+Temperature: <span id="temp">--</span>
+</div>
+
+<div class="value-box">
+Pulse: <span id="pulse">--</span>
+</div>
+
+<div class="value-box">
+Glucose: <span id="glucose">--</span>
+</div>
+
+</div>
+
+<div class="card">
+<h2>Temperature Graph</h2>
+<canvas id="tempChart"></canvas>
+</div>
+
+<div class="card">
+<h2>Pulse Graph</h2>
+<canvas id="pulseChart"></canvas>
+</div>
+
+<div class="card">
+<h2>Glucose Graph</h2>
+<canvas id="glucoseChart"></canvas>
+</div>
+
+<script>
+
+let tempChart = new Chart(
+document.getElementById('tempChart'),
+{
+type: 'line',
+data: {
+labels: [],
+datasets: [{
+label: 'Temperature',
+data: [],
+borderWidth: 2
+}]
+}
+});
+
+let pulseChart = new Chart(
+document.getElementById('pulseChart'),
+{
+type: 'line',
+data: {
+labels: [],
+datasets: [{
+label: 'Pulse',
+data: [],
+borderWidth: 2
+}]
+}
+});
+
+let glucoseChart = new Chart(
+document.getElementById('glucoseChart'),
+{
+type: 'line',
+data: {
+labels: [],
+datasets: [{
+label: 'Glucose',
+data: [],
+borderWidth: 2
+}]
+}
+});
+
+async function loadData() {
+
+let response = await fetch("/api/data");
+let data = await response.json();
+
+let labels = [];
+let temp = [];
+let pulse = [];
+let glucose = [];
+
+data.reverse().forEach(row => {
+
+labels.push(row.time);
+
+temp.push(row.temperature);
+pulse.push(row.pulse);
+glucose.push(row.glucose);
+
+});
+
+document.getElementById("temp").innerText =
+temp[temp.length-1];
+
+document.getElementById("pulse").innerText =
+pulse[pulse.length-1];
+
+document.getElementById("glucose").innerText =
+glucose[glucose.length-1];
+
+tempChart.data.labels = labels;
+tempChart.data.datasets[0].data = temp;
+
+pulseChart.data.labels = labels;
+pulseChart.data.datasets[0].data = pulse;
+
+glucoseChart.data.labels = labels;
+glucoseChart.data.datasets[0].data = glucose;
+
+tempChart.update();
+pulseChart.update();
+glucoseChart.update();
+
+}
+
+setInterval(loadData, 5000);
+
+loadData();
+
+</script>
+
+</body>
+</html>
